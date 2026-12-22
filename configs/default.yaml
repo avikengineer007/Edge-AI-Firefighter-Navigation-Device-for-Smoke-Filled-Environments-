@@ -1,0 +1,80 @@
+# Edge-AI Firefighter Navigation Device Configuration
+# All thresholds include explicit units.
+
+system:
+  mode: "mock" # "live", "mock", "replay"
+  target_latency_ms: 250.0
+  boot_timeout_s: 30.0
+  blackbox_dir: "logs/blackbox"
+  blackbox_max_bytes: 10485760 # 10 MB
+
+sensors:
+  thermal:
+    width_px: 160
+    height_px: 120
+    fps_hz: 8.7
+    device_index: 0
+    timeout_ms: 350.0
+    raw_unit: "centi_kelvin" # T_K = raw / 100.0
+    saturation_raw_max: 65530
+    gain_mode: "high" # "high" or "low"
+  radar:
+    cli_port: "/dev/ttyUSB0"
+    data_port: "/dev/ttyUSB1"
+    cli_baud: 115200
+    data_baud: 921600
+    timeout_ms: 500.0
+    max_range_m: 10.0
+    min_range_m: 0.2
+  imu:
+    i2c_bus: 1
+    i2c_addr: 0x4A
+    timeout_ms: 200.0
+    rate_hz: 50.0
+
+hazards:
+  # Independent of ML model
+  hot_surface_c: 60.0        # degrees Celsius
+  fire_temp_c: 150.0         # degrees Celsius
+  min_hot_pixels: 12         # minimum contiguous/total pixels above threshold
+  saturation_warn_ratio: 0.05 # 5% of frame saturated triggers gain/saturation warning
+
+ml:
+  backend: "onnx" # "onnx" or "hailo"
+  model_path: "models/yolo_nano_int8.onnx"
+  input_width_px: 160
+  input_height_px: 160
+  conf_threshold: 0.35
+  iou_threshold: 0.45
+  classes:
+    - "person"
+    - "doorway"
+    - "stairs"
+    - "obstacle"
+
+fusion:
+  calibration_file: "configs/calibration.yaml"
+  match_max_px_dist: 25.0    # pixels
+  radar_only_cluster_dist_m: 0.5
+  radar_only_min_points: 2
+
+guidance:
+  stop_distance_m: 1.0       # meters
+  caution_distance_m: 2.5    # meters
+  left_zone_max_norm: 0.33   # normalized x [0, 1]
+  right_zone_min_norm: 0.67  # normalized x [0, 1]
+
+alerts:
+  rate_limit_s: 1.5          # seconds between same-priority alerts
+  critical_rate_limit_s: 0.5 # seconds for critical/stop/fire alerts
+  haptics:
+    left_gpio_pin: 12
+    right_gpio_pin: 13
+    pwm_freq_hz: 200
+  audio:
+    enabled: true
+    sample_rate_hz: 16000
+
+health:
+  watchdog_interval_ms: 100.0
+  max_consecutive_failures: 3
