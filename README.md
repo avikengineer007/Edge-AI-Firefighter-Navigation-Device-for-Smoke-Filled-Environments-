@@ -1,0 +1,2 @@
+# Edge-AI-Firefighter-Navigation-Device-for-Smoke-Filled-Environments-
+An offline Raspberry Pi 5 edge-AI navigation prototype for firefighters in smoke-filled environments. Fusing FLIR Lepton 3.5 radiometric thermal imaging, TI mmWave radar, and BNO085 IMU data, it detects people, obstacles, and heat hazards, delivering real-time visual, audio, and haptic guidance with fail-safe health monitoring.
